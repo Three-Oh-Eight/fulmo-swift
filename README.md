@@ -31,7 +31,7 @@ events older than 55 minutes are deleted unsent.
 ## Install
 
 ```swift
-.package(url: "https://github.com/Three-Oh-Eight/fulmo-swift.git", from: "0.1.0")
+.package(url: "https://github.com/Three-Oh-Eight/fulmo-swift.git", from: "0.1.1")
 ```
 
 Add the `FulmoAnalytics` product to your app target. The package ships its own
@@ -115,9 +115,14 @@ Flushes every 30 seconds in the foreground, at 20 queued events, and on backgrou
 `beginBackgroundTask`). A batch holds up to 50 events with one consent claim, keeps its
 `X-Fulmo-Batch-Id` across retries, is gzipped above 1 KiB and sent with a User-Agent like
 `MyApp/2.3.0 (iOS 26.1; iPhone)`. One request is in flight at a time. 202 deletes the batch;
-400/403/413/415/422 drop it; 401 retries once with a fresh token; 404 drops and pauses for an
-hour; 429 honours `Retry-After`; 5xx and transport errors back off exponentially (base 2 s, cap
-5 minutes, full jitter).
+400/413/415/422 drop it; 404 drops and pauses for an hour; 429 honours `Retry-After`; 5xx and
+transport errors back off exponentially (base 2 s, cap 5 minutes, full jitter).
+
+On 401 or 403 the batch is kept, never dropped. The SDK asks `tokenProvider` once more: a
+different token is retried immediately, while the same token (or `nil`, or a second 401/403)
+backs off with the same exponential schedule as a 5xx. The backoff resets after the next 2xx,
+so an expired token that the host app cannot refresh costs at most one request per backoff
+window instead of one per flush.
 
 ## Development
 

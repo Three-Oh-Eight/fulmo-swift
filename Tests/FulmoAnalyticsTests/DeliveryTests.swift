@@ -109,7 +109,7 @@ struct ResponseTests {
     #expect(harness.queue.saved?.sealed == nil)
   }
 
-  @Test("other 4xx drop the batch without backoff", arguments: [400, 403, 413, 415, 422, 418])
+  @Test("other 4xx drop the batch without backoff", arguments: [400, 413, 415, 422, 418])
   func dropped(status: Int) async throws {
     let harness = try await Harness.make()
     await harness.analytics.screen(path: "/")
@@ -140,16 +140,89 @@ struct ResponseTests {
     #expect(await harness.analytics.sealed == nil)
   }
 
-  @Test("401 with the same token keeps the batch for the next trigger")
-  func unauthorizedSameToken() async throws {
+  @Test("401/403 with the same token keep the batch and back off", arguments: [401, 403])
+  func unauthorizedSameToken(status: Int) async throws {
     let harness = try await Harness.make(tokens: ["token-a"])
     await harness.analytics.screen(path: "/")
-    harness.transport.respond(401)
+    harness.transport.respond(status)
     await harness.analytics.flush()
     #expect(harness.transport.requests.count == 1)
     #expect(await harness.tokens.calls == 2)
     #expect(await harness.analytics.sealed?.events.count == 1)
+    // attempt 0: random 0.5 * min(300, 2 * 2^0) s = 1 s
+    #expect(await harness.analytics.nextAttemptAt == Harness.start + 1000)
+    #expect(await harness.analytics.backoffAttempt == 1)
+  }
+
+  @Test("401 with a constant token is not retried until the backoff has passed")
+  func unauthorizedConstantTokenWaits() async throws {
+    let harness = try await Harness.make(tokens: ["token-a"])
+    await harness.analytics.screen(path: "/")
+    harness.transport.respond(401)
+    harness.transport.respond(401)
+    await harness.analytics.flush()
+    #expect(harness.transport.requests.count == 1)
+    // The next flush inside the backoff window sends nothing.
+    harness.clock.advance(999)
+    await harness.analytics.flush()
+    #expect(harness.transport.requests.count == 1)
+    harness.clock.advance(1)
+    await harness.analytics.flush()
+    #expect(harness.transport.requests.count == 2)
+    // attempt 1: 0.5 * 4 s = 2 s, counted from the second attempt.
+    #expect(await harness.analytics.nextAttemptAt == Harness.start + 1000 + 2000)
+    #expect(await harness.analytics.backoffAttempt == 2)
+    #expect(await harness.analytics.sealed?.events.count == 1)
+  }
+
+  @Test("403 retries once immediately with a new token")
+  func forbiddenNewToken() async throws {
+    let harness = try await Harness.make(tokens: ["token-a", "token-b"])
+    await harness.analytics.screen(path: "/")
+    harness.transport.respond(403)
+    harness.transport.respond(202)
+    await harness.analytics.flush()
+    #expect(
+      harness.transport.requests.map { $0.value(forHTTPHeaderField: "Authorization") } == [
+        "Bearer token-a", "Bearer token-b",
+      ])
+    #expect(await harness.analytics.sealed == nil)
     #expect(await harness.analytics.nextAttemptAt == 0)
+  }
+
+  @Test("a 401 on the retry with the new token backs off")
+  func unauthorizedTwice() async throws {
+    let harness = try await Harness.make(tokens: ["token-a", "token-b"])
+    await harness.analytics.screen(path: "/")
+    harness.transport.respond(401)
+    harness.transport.respond(401)
+    await harness.analytics.flush()
+    #expect(harness.transport.requests.count == 2)
+    #expect(await harness.analytics.sealed?.events.count == 1)
+    #expect(await harness.analytics.nextAttemptAt == Harness.start + 1000)
+  }
+
+  @Test("the backoff after a 401 resets on a 2xx")
+  func unauthorizedBackoffResets() async throws {
+    let harness = try await Harness.make(tokens: ["token-a"])
+    await harness.analytics.screen(path: "/")
+    harness.transport.respond(401)
+    harness.transport.respond(401)
+    harness.transport.respond(202)
+    await harness.analytics.flush()
+    harness.clock.advance(1000)
+    await harness.analytics.flush()
+    #expect(await harness.analytics.backoffAttempt == 2)
+    harness.clock.advance(2000)
+    await harness.analytics.flush()
+    #expect(harness.transport.requests.count == 3)
+    #expect(await harness.analytics.sealed == nil)
+    #expect(await harness.analytics.backoffAttempt == 0)
+    #expect(await harness.analytics.nextAttemptAt == 0)
+    // A later batch goes out on the next flush without waiting.
+    await harness.analytics.screen(path: "/rides")
+    await harness.analytics.flush()
+    #expect(harness.transport.requests.count == 4)
   }
 
   @Test("404 drops the batch and pauses sending for one hour")

@@ -543,13 +543,23 @@ public actor FulmoAnalytics {
         nextAttemptAt = 0
         logAccepted(response, batchID: batch.id)
         return .delivered
-      case 401:
-        guard !retriedUnauthorized else { return .kept }
-        retriedUnauthorized = true
-        let fresh = await configuration.tokenProvider()
-        guard sealed?.id == batch.id else { return .dropped }
-        guard let fresh, fresh != token else { return .kept }
-        token = fresh
+      case 401, 403:
+        // One immediate retry when the provider hands out a different token; otherwise keep the
+        // batch and back off like a transient failure, so an expired token cannot spin.
+        if !retriedUnauthorized {
+          retriedUnauthorized = true
+          let fresh = await configuration.tokenProvider()
+          guard sealed?.id == batch.id else { return .dropped }
+          if let fresh, fresh != token {
+            token = fresh
+            continue
+          }
+        }
+        scheduleBackoff(retryAfter: nil)
+        fulmoLog.notice(
+          "batch \(batch.id, privacy: .public) unauthorized (\(response.status, privacy: .public)); backing off"
+        )
+        return .kept
       case 404:
         discardSealed(batch.id)
         pausedUntil = now() + Limits.notFoundPauseMs
