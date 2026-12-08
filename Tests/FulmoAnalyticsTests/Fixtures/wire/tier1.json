@@ -1,0 +1,15 @@
+{
+  "body" : "{\"app\":{\"build\":\"412\",\"device\":\"mobile\",\"lang\":\"nl\",\"name\":\"Dialed\",\"os\":\"iOS 26.1\",\"platform\":\"ios\",\"tz\":\"Europe/Amsterdam\",\"version\":\"2.3.0\"},\"consent\":{\"a\":1,\"dl\":0,\"mk\":0,\"om\":0,\"rec\":0,\"sd\":0,\"utm\":0,\"v\":3},\"events\":[{\"evt\":{\"name\":\"app_open\",\"props\":{\"cold\":true}},\"path\":\"/\",\"sid\":\"02050c17-1e21-4833-ba3d-444f5659606b\",\"tid\":\"01060f141d222b30\",\"ts\":1796040000000,\"type\":\"event\"},{\"path\":\"/rides/detail\",\"sid\":\"02050c17-1e21-4833-ba3d-444f5659606b\",\"tid\":\"01060f141d222b30\",\"title\":\"Ride detail\",\"ts\":1796040001000,\"type\":\"page_view\"},{\"evt\":{\"name\":\"ride_saved\",\"props\":{\"count\":2,\"ok\":true}},\"path\":\"/rides/detail\",\"sid\":\"02050c17-1e21-4833-ba3d-444f5659606b\",\"tid\":\"01060f141d222b30\",\"ts\":1796040002000,\"type\":\"event\"}],\"sent_at\":1796040003000}",
+  "body_encoding" : "utf8",
+  "headers" : {
+    "Accept" : "application/json",
+    "Authorization" : "Bearer token-a",
+    "Content-Type" : "application/json",
+    "User-Agent" : "Dialed/2.3.0 (iOS 26.1; iPhone)",
+    "X-Fulmo-Batch-Id" : "03040d16-1f20-4932-bb3c-454e5758616a"
+  },
+  "method" : "POST",
+  "name" : "tier1",
+  "path" : "/fulmo/app",
+  "sent_at" : 1796040003000
+}

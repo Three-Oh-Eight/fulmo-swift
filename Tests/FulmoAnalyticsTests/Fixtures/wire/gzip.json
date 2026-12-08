@@ -1,0 +1,16 @@
+{
+  "body" : "H4sIAAAAAAAA/7WVTY+bMBCG/0rkcwi2+UjLbauu9rYrNceqigx2staCjWzDqo3y3zuGLAVtKnIgkSLb4+GdZ14lzAmxukbZCeWNLDnKUEwoWiMuWlkIOFY6l6WASMnUEc6qhL1ilb/7LlkpOJy1hZN82a1ouiFwrkvmDtpUPgp3a+T+wPaxMboW4UNlnTCcVRBvhbFSK7ikm2iD0XmNCq2sUM4jMZQRQClRhteoeusWXXWLEUW3Wt4tjevDLcoi0BAtKADTzxNsO6kLMfS6BwblGQHG+qtC+76dacQZHq2Ze4XEEDKs9H5gihNckG1ABCVB/CWKgpxFPIjj+JCkydcUp7nvsE8mOMUHEhNOKc0j7C+gCNlCWoz7D4R+1x6mo4SWT0NRI7mwy1WWrvR1flxUpyTJiKRmR7FvpXj/TBNy4Zgs7wK1GrQnaATfiFax+j5cvfAUat6vIzMQX5zo6UN2wkPnTcrlG5hkhWuWt+kbaK8+pKdg80aNwELBpVuc7hFEr9NF87ZZYbp339JQu0F3SjTv14UoVBBfmupZvK/sdbL4Fq+ck+q4/Dtr9094ynSLW/2jISsK3ajlf10Pg+4ELZm3S6tcM8OBLoQZWAd0cbaXocInvP87N52R3f9mb1+Z6Wb7MCdhoMMIhsnLjA9bibKUbpLx0Lxjf+NW0itT9BdUgs2euVHiFr7nv6omNZ7iCAAA",
+  "body_encoding" : "base64",
+  "headers" : {
+    "Accept" : "application/json",
+    "Authorization" : "Bearer token-a",
+    "Content-Encoding" : "gzip",
+    "Content-Type" : "application/json",
+    "User-Agent" : "Dialed/2.3.0 (iOS 26.1; iPhone)",
+    "X-Fulmo-Batch-Id" : "03040d16-1f20-4932-bb3c-454e5758616a"
+  },
+  "method" : "POST",
+  "name" : "gzip",
+  "path" : "/fulmo/app",
+  "sent_at" : 1796040007000
+}

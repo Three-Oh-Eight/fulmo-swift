@@ -1,0 +1,15 @@
+{
+  "body" : "{\"app\":{\"build\":\"412\",\"device\":\"mobile\",\"lang\":\"nl\",\"name\":\"Dialed\",\"os\":\"iOS 26.1\",\"platform\":\"ios\",\"tz\":\"Europe/Amsterdam\",\"version\":\"2.3.0\"},\"events\":[{\"path\":\"/garage\",\"ts\":1796040000000,\"type\":\"page_view\"}],\"sent_at\":1796040002000}",
+  "body_encoding" : "utf8",
+  "headers" : {
+    "Accept" : "application/json",
+    "Authorization" : "Bearer token-a",
+    "Content-Type" : "application/json",
+    "User-Agent" : "Dialed/2.3.0 (iOS 26.1; iPhone)",
+    "X-Fulmo-Batch-Id" : "01060f14-1d22-4b30-b93e-474c555a6368"
+  },
+  "method" : "POST",
+  "name" : "tier0",
+  "path" : "/fulmo/app",
+  "sent_at" : 1796040002000
+}
